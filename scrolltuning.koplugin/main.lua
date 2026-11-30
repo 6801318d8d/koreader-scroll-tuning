@@ -1,4 +1,4 @@
--- KOReader plugin (koreader/plugins/ on the device), written 2026-11-27 for v2026.07.1. In continuous mode:
+-- KOReader plugin (koreader/plugins/ on the device), written 2026-11-27 for v2026.07.1 (highlight fix 2026-11-30). In continuous mode:
 -- * a touch that has started scrolling keeps scrolling. KOReader takes a pan's direction from the point where the
 --   touch started (Contact:getPath) and scrolls only on "north" and "south"; when the finger comes back near the
 --   starting height, or drifts sideways, the direction turns diagonal or horizontal, the page freezes, and it jumps
@@ -39,7 +39,31 @@ local function keepVertical(module)
     end
 end
 
+-- ReaderView:drawXPointerSavedHighlight draws a highlight only if the position of its end, which is the top of its
+-- last line (getPosFromXPointer), is below the top of the view: when the top edge cuts that line, its visible part
+-- loses the colour. While the function runs in continuous mode, the view is reported one screen taller upwards (same
+-- bottom), so those highlights are looked up too; crengine returns only the parts still on screen (docToWindowRect
+-- in cre.cpp), so nothing above the view is drawn.
+local function keepCutHighlights(view)
+    local draw = view.drawXPointerSavedHighlight
+    view.drawXPointerSavedHighlight = function(this, bb, x, y)
+        if this.view_mode ~= "scroll" then return draw(this, bb, x, y) end
+        local doc, dimen = this.document, this.ui.dimen
+        local own, h = rawget(doc, "getCurrentPos"), dimen.h
+        local getCurrentPos = doc.getCurrentPos
+        doc.getCurrentPos = function(d) return getCurrentPos(d) - h end
+        dimen.h = 2 * h
+        local ok, colorful = pcall(draw, this, bb, x, y)
+        doc.getCurrentPos, dimen.h = own, h
+        if not ok then error(colorful, 0) end
+        return colorful
+    end
+end
+
 function ScrollTuning:init()
+    if self.ui and self.ui.view and self.ui.document and self.ui.document.getCurrentPos then
+        keepCutHighlights(self.ui.view)
+    end
     if not Device:isTouchDevice() then return end
     local ui = self.ui
     -- by name: a reader has either rolling (EPUB...) or paging (PDF...), and ipairs{ nil, x } stops at the nil

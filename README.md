@@ -24,6 +24,11 @@ This plugin changes the last three, which have no setting:
 
 The last two do not apply to eInk devices, where KOReader keeps its low redraw rate on purpose.
 
+It also fixes a bug of continuous mode, on every device: when the top edge of the screen cuts the last line of a
+highlight, KOReader stops drawing that highlight while part of the line still shows. KOReader looks up a highlight
+only if the top of its last line is below the top of the screen; while it draws the highlights, the plugin makes it
+look one screen higher, and crengine returns only the parts still on screen.
+
 ## Measured
 
 KOReader v2026.07.1 (F-Droid build) on a 120 Hz Android tablet, an EPUB in continuous mode.
