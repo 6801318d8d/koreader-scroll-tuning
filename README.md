@@ -27,7 +27,8 @@ The last two do not apply to eInk devices, where KOReader keeps its low redraw r
 It also fixes a bug of continuous mode, on every device: when the top edge of the screen cuts the last line of a
 highlight, KOReader stops drawing that highlight while part of the line still shows. KOReader looks up a highlight
 only if the top of its last line is below the top of the screen; while it draws the highlights, the plugin makes it
-look one screen higher, and crengine returns only the parts still on screen.
+look from the top of the line the screen's edge cuts, and crengine returns only the parts still on screen. The same
+fix is proposed to KOReader in PR #16476.
 
 ## Measured
 

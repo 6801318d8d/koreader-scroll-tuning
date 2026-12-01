@@ -41,9 +41,10 @@ end
 
 -- ReaderView:drawXPointerSavedHighlight draws a highlight only if the position of its end, which is the top of its
 -- last line (getPosFromXPointer), is below the top of the view: when the top edge cuts that line, its visible part
--- loses the colour. While the function runs in continuous mode, the view is reported one screen taller upwards (same
--- bottom), so those highlights are looked up too; crengine returns only the parts still on screen (docToWindowRect
--- in cre.cpp), so nothing above the view is drawn.
+-- loses the colour. While the function runs in continuous mode, the view is reported taller upwards (same bottom),
+-- up to the top of the line the top edge cuts (getXPointer resolves to that line), so the highlights ending on it are
+-- looked up too; crengine returns only the parts still on screen (docToWindowRect in cre.cpp), so nothing above the
+-- view is drawn. The same limit as KOReader PR #16476.
 local function keepCutHighlights(view)
     local draw = view.drawXPointerSavedHighlight
     view.drawXPointerSavedHighlight = function(this, bb, x, y)
@@ -51,8 +52,11 @@ local function keepCutHighlights(view)
         local doc, dimen = this.document, this.ui.dimen
         local own, h = rawget(doc, "getCurrentPos"), dimen.h
         local getCurrentPos = doc.getCurrentPos
-        doc.getCurrentPos = function(d) return getCurrentPos(d) - h end
-        dimen.h = 2 * h
+        -- parentheses keep only y: getPosFromXPointer also returns x. At most a screen, as before, should it fail
+        local shift = math.min(h, getCurrentPos(doc) - (doc:getPosFromXPointer(doc:getXPointer())))
+        if shift <= 0 then return draw(this, bb, x, y) end -- no line cut by the top edge
+        doc.getCurrentPos = function(d) return getCurrentPos(d) - shift end
+        dimen.h = h + shift
         local ok, colorful = pcall(draw, this, bb, x, y)
         doc.getCurrentPos, dimen.h = own, h
         if not ok then error(colorful, 0) end
