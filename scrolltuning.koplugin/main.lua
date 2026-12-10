@@ -44,7 +44,7 @@ end
 -- loses the colour. While the function runs in continuous mode, the view is reported taller upwards (same bottom),
 -- up to the top of the line the top edge cuts (getXPointer resolves to that line), so the highlights ending on it are
 -- looked up too; crengine returns only the parts still on screen (docToWindowRect in cre.cpp), so nothing above the
--- view is drawn. The same limit as KOReader PR #16476.
+-- view is drawn. KOReader fixes the same bug in PR #16498 (not in v2026.07.1).
 local function keepCutHighlights(view)
     local draw = view.drawXPointerSavedHighlight
     view.drawXPointerSavedHighlight = function(this, bb, x, y)
