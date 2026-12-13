@@ -6,7 +6,8 @@
 -- On touch screens that are not eInk (Android phones and tablets), it also makes scrolling respond sooner and redraw
 -- more often:
 -- * the pan threshold, the distance a finger or pen must move before a touch becomes a pan (scaleByDPI(35) in
---   GestureDetector:init, about 7 mm on a 270 ppi tablet), is halved;
+--   GestureDetector:init, about 7 mm on a 270 ppi tablet), goes to 8 dp, the touch slop of Android's own scrolling
+--   views (ViewConfiguration, about 1.5 mm). With 17 dp (until 2026-12-13) the page still started late under the pen;
 -- * the cap on scroll redraws, fixed at 30 per second in ReaderUI:init (pan_rate) and copied into ReaderRolling,
 --   ReaderPaging (pan_interval) and ReaderScrolling (inertial scroll step), goes to 120 per second. The cap is only
 --   checked when a move event arrives, so on a 120 Hz Android tablet 30 gave about 23 frames per second, 60 gave 37
@@ -17,7 +18,7 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local time = require("ui/time")
 
 local PAN_RATE = 120         -- scroll redraws per second (KOReader: 30)
-local PAN_THRESHOLD_DP = 17  -- density-independent pixels (KOReader: 35)
+local PAN_THRESHOLD_DP = 8   -- density-independent pixels (KOReader: 35; Android's touch slop: 8)
 
 local ScrollTuning = WidgetContainer:extend{ name = "scrolltuning" }
 

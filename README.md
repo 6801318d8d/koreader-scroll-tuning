@@ -19,7 +19,8 @@ This plugin changes the last three, which have no setting:
 
 - a touch that has started scrolling keeps scrolling, whatever its angle from the starting point (EPUB and other
   reflowable documents, PDF and other paged documents; on every touch screen, eInk included);
-- the pan threshold is halved (17 density-independent pixels instead of 35);
+- the pan threshold goes from 35 to 8 density-independent pixels, the touch slop Android's own scrolling views use
+  (about 1.5 mm instead of 7);
 - the redraw cap goes from 30 to 120 per second, for dragging and for inertial scrolling.
 
 The last two do not apply to eInk devices, where KOReader keeps its low redraw rate on purpose.
